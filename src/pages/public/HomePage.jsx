@@ -322,6 +322,109 @@ export default function HomePage() {
       </section>
 
 
+      {/* Alumni Contribution Hall Spotlight */}
+      <section className="hall-preview-section">
+        <div className="section-header text-center">
+          <span className="sub-tag">GIVING BACK TO CAMPUS</span>
+          <h2>Alumni Contribution Hall</h2>
+          <p>
+            Recognizing graduates who empower students through mentorships, job referrals,
+            tech talks, and institutional grants.
+          </p>
+        </div>
+
+        <div className="hall-preview-grid">
+          {(liveStats.topContributors && liveStats.topContributors.length > 0
+            ? liveStats.topContributors
+            : [
+                {
+                  rank: 1,
+                  tier: 'Impact Mentor',
+                  score: 110,
+                  breakdown: { jobs: 2, mentees: 3, blogs: 2, events: 1, verifiedItems: 2 },
+                  member: {
+                    id: 'preview-1',
+                    name: 'Priya Sharma',
+                    initials: 'PS',
+                    currentRole: 'Software Engineer III',
+                    currentCompany: 'Google',
+                    department: 'Computer Science'
+                  }
+                },
+                {
+                  rank: 2,
+                  tier: 'Career Catalyst',
+                  score: 85,
+                  breakdown: { jobs: 1, mentees: 1, blogs: 2, events: 0, verifiedItems: 1 },
+                  member: {
+                    id: 'preview-2',
+                    name: 'Rohan Verma',
+                    initials: 'RV',
+                    currentRole: 'Senior Software Engineer',
+                    currentCompany: 'Microsoft',
+                    department: 'Computer Science'
+                  }
+                },
+                {
+                  rank: 3,
+                  tier: 'Community Contributor',
+                  score: 45,
+                  breakdown: { jobs: 0, mentees: 1, blogs: 1, events: 0, verifiedItems: 1 },
+                  member: {
+                    id: 'preview-3',
+                    name: 'Anjali Rao',
+                    initials: 'AR',
+                    currentRole: 'Systems Engineer',
+                    currentCompany: 'Infosys',
+                    department: 'Information Science'
+                  }
+                }
+              ]
+          ).slice(0, 3).map((item, idx) => (
+            <div key={item.member?.id || idx} className="hall-preview-card">
+              <div className="hall-preview-top">
+                <span className="hall-preview-rank">#{item.rank || idx + 1} Contributor</span>
+                <span className="hall-preview-tier">
+                  <Award size={12} /> {item.tier || 'Contributor'}
+                </span>
+              </div>
+
+              <div className="hall-preview-person">
+                <div className="hall-preview-avatar">
+                  {item.member?.initials || 'AL'}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="truncate">{item.member?.name || 'Alumni Contributor'}</h3>
+                  <p className="truncate">
+                    {item.member?.currentRole || 'Alumni'}
+                    {item.member?.currentCompany ? ` at ${item.member.currentCompany}` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <div className="hall-preview-metrics">
+                <span><GraduationCap size={13} /> {item.breakdown?.mentees || 0} Mentees</span>
+                <span><Briefcase size={13} /> {item.breakdown?.jobs || 0} Jobs</span>
+                <span><Award size={13} /> {(item.breakdown?.events || 0) + (item.breakdown?.verifiedItems || 0)} Talks/Grants</span>
+              </div>
+
+              <div className="hall-preview-score">
+                <strong>{item.score || 0} Impact Pts</strong>
+                <Link to="/hall" className="hall-preview-link">
+                  View Hall <ArrowRight size={13} />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center mt-8">
+          <Link to="/hall" className="btn btn-secondary btn-lg">
+            Explore Full Contribution Hall <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
       {/* FAQ Accordion */}
       <section className="faq-section">
         <div className="section-header text-center">

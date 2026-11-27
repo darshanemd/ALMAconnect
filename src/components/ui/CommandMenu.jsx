@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
-import { Search, Compass, Users, Briefcase, Calendar, Heart, BookOpen, User, CreditCard, X, ArrowLeft } from 'lucide-react';
+import { Search, Compass, Users, Briefcase, Calendar, Heart, BookOpen, User, CreditCard, X, ArrowLeft, Award } from 'lucide-react';
 import './CommandMenu.css';
 
 export default function CommandMenu({ isOpen, onClose }) {
@@ -37,6 +37,7 @@ export default function CommandMenu({ isOpen, onClose }) {
     const list = [
       { name: 'Dashboard', path: '/dashboard', icon: Compass, role: '*' },
       { name: 'Alumni Directory', path: '/directory', icon: Users, role: '*' },
+      { name: 'Contribution Hall', path: '/hall', icon: Award, role: '*' },
       { name: 'Job Board', path: '/jobs', icon: Briefcase, role: 'alumni' },
       { name: 'Job Board (Student)', path: '/jobs', icon: Briefcase, role: 'student' },
       { name: 'Events Calendar', path: '/events', icon: Calendar, role: '*' },

@@ -41,6 +41,8 @@ const eventSchema = new mongoose.Schema({
   location: { type: String, required: true },
   type: { type: String, required: true },
   organizer: { type: String, required: true },
+  organizerId: { type: String, default: null },
+  collegeId: { type: String, default: '' },
   maxAttendees: { type: Number, required: true },
   currentAttendees: { type: Number, default: 0 },
   rsvps: [{ type: String }],

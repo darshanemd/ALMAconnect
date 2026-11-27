@@ -213,7 +213,8 @@ async function sendViaAvailableProvider({ to, recipientName = '', subject, html,
                             err.message?.toLowerCase().includes('timeout');
       if (isPortBlocked) {
         throw new Error(
-          `Render Free Tier blocked outbound SMTP (port 465/587). Render permanently blocks direct SMTP sockets on free services. Please add BREVO_API_KEY (from brevo.com) or RESEND_API_KEY (from resend.com) to your Render Environment to send emails over port 443.`
+          `Render Free Tier blocked outbound SMTP (port 465/587). Render permanently blocks direct SMTP sockets on free services. Please add BREVO_API_KEY (from brevo.com) or RESEND_API_KEY (from resend.com) to your Render Environment to send emails over port 443.`,
+          { cause: err }
         );
       }
       throw err;

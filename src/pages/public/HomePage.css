@@ -309,6 +309,127 @@
 }
 
 
+/* Alumni Contribution Hall Preview */
+.hall-preview-section {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 0 var(--space-6) 80px;
+}
+
+.hall-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.hall-preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hall-preview-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-accent);
+}
+
+.hall-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hall-preview-rank {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.hall-preview-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.hall-preview-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hall-preview-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background: var(--accent-gradient);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hall-preview-person h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.hall-preview-person p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.hall-preview-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.hall-preview-metrics span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--border-light);
+}
+
+.hall-preview-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.85rem;
+}
+
+.hall-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 /* FAQ Accordion */
 .faq-section {
   max-width: 800px;
@@ -487,7 +608,8 @@
 }
 
 @media (max-width: 1024px) {
-  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .features-grid,
+  .hall-preview-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -496,7 +618,8 @@
   .hero-ctas { justify-content: center; }
   .hero-illustration { display: none; }
   .stats-container { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .features-grid { grid-template-columns: 1fr; }
+  .features-grid,
+  .hall-preview-grid { grid-template-columns: 1fr; }
   .live-activity-toast {
     left: 16px;
     right: 16px;

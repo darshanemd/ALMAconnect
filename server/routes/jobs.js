@@ -3,6 +3,7 @@ import Job from '../models/Job.js';
 import Notification from '../models/Notification.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
 import { validateJobPayload } from '../middleware/validator.js';
+import { invalidateContributionCache } from '../services/contributionService.js';
 
 const router = express.Router();
 
@@ -69,6 +70,9 @@ router.post('/', authenticateToken, requireRole(['alumni', 'college_admin']), va
       ...req.body
     });
     const saved = await newJob.save();
+    if (saved.status === 'active') {
+      invalidateContributionCache();
+    }
 
     // If job is pending approval, notify college admin and give confirmation to poster
     if (initialStatus === 'pending') {
@@ -154,6 +158,7 @@ router.put('/:id/approve', authenticateToken, requireRole(['college_admin']), as
 
     job.status = 'active';
     const saved = await job.save();
+    invalidateContributionCache();
 
     // Mark admin job approval notification as read
     await Notification.updateMany(

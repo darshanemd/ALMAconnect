@@ -2886,7 +2886,7 @@ export function getAlumniTwinsForRole(roleName, currentSkills = [], realAlumniLi
       ));
 
       // Resolve candidate tools:
-      let candidateTools = [];
+      let candidateTools;
       if (existingTwinMatch && Array.isArray(existingTwinMatch.missingTools) && existingTwinMatch.missingTools.length > 0) {
         candidateTools = existingTwinMatch.missingTools;
       } else if (Array.isArray(alum.skills) && alum.skills.length > 0) {

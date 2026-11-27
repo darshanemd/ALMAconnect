@@ -13,6 +13,7 @@ import Team from './models/Team.js';
 import Notification from './models/Notification.js';
 import ConnectionRequest from './models/ConnectionRequest.js';
 import SurveyResponse from './models/SurveyResponse.js';
+import Contribution from './models/Contribution.js';
 
 dotenv.config();
 
@@ -699,6 +700,97 @@ const connectionRequests = [
   }
 ];
 
+const contributions = [
+  {
+    id: "contrib-1",
+    memberId: "alum-1",
+    collegeId: "col-1",
+    category: "guest_talk",
+    title: "System Design & Frontend Architecture Masterclass",
+    description: "Conducted a 3-hour hands-on campus workshop covering scalable React patterns, API performance, and technical interview prep for pre-final year students.",
+    impactMetric: "140+ Students Attended",
+    year: 2026,
+    source: "admin_recorded",
+    status: "approved",
+    points: 35,
+    featured: true,
+    applaudedBy: ["stud-1", "alum-2"],
+    verifiedBy: "admin-1",
+    verifiedAt: new Date("2026-06-12T10:00:00.000Z"),
+    createdAt: new Date("2026-06-12T10:00:00.000Z")
+  },
+  {
+    id: "contrib-2",
+    memberId: "alum-2",
+    collegeId: "col-1",
+    category: "scholarship_grant",
+    title: "Cloud & Distributed Systems Student Lab Grant",
+    description: "Sponsored cloud compute credits and micro-project seed grants for 6 final-year student capstone teams building open-source tools.",
+    impactMetric: "₹1.5L Compute & Project Grant",
+    year: 2026,
+    source: "admin_recorded",
+    status: "approved",
+    points: 50,
+    featured: true,
+    applaudedBy: ["stud-1", "alum-1"],
+    verifiedBy: "admin-1",
+    verifiedAt: new Date("2026-06-15T11:30:00.000Z"),
+    createdAt: new Date("2026-06-15T11:30:00.000Z")
+  },
+  {
+    id: "contrib-3",
+    memberId: "alum-1",
+    collegeId: "col-1",
+    category: "placement_support",
+    title: "Spring Placement Mock Interview & Resume Clinic",
+    description: "Reviewed 25+ student resumes and ran 1-on-1 mock DSA and behavioral rounds ahead of Tier-1 product campus drives.",
+    impactMetric: "25 Resumes Audited",
+    year: 2026,
+    source: "alumni_submitted",
+    status: "approved",
+    points: 30,
+    featured: false,
+    applaudedBy: ["stud-1"],
+    verifiedBy: "admin-1",
+    verifiedAt: new Date("2026-06-18T09:00:00.000Z"),
+    createdAt: new Date("2026-06-18T09:00:00.000Z")
+  },
+  {
+    id: "contrib-4",
+    memberId: "alum-3",
+    collegeId: "col-2",
+    category: "campus_initiative",
+    title: "Enterprise Java & Spring Boot Career Bootcamp",
+    description: "Led a weekend coding bootcamp introducing second-year students to REST API testing, SQL indexing, and clean architecture.",
+    impactMetric: "85 Students Trained",
+    year: 2026,
+    source: "admin_recorded",
+    status: "approved",
+    points: 25,
+    featured: false,
+    applaudedBy: [],
+    verifiedBy: "admin-1",
+    verifiedAt: new Date("2026-06-20T14:00:00.000Z"),
+    createdAt: new Date("2026-06-20T14:00:00.000Z")
+  },
+  {
+    id: "contrib-5",
+    memberId: "alum-2",
+    collegeId: "col-1",
+    category: "guest_talk",
+    title: "Microservices & Kubernetes Production Deep-Dive",
+    description: "Submitted session proposal and attendance summary from an online technical talk for CS & IS seniors.",
+    impactMetric: "90+ Attendees",
+    year: 2026,
+    source: "alumni_submitted",
+    status: "pending",
+    points: 25,
+    featured: false,
+    applaudedBy: [],
+    createdAt: new Date("2026-06-22T15:00:00.000Z")
+  }
+];
+
 async function seed() {
   try {
     await mongoose.connect(mongoUri);
@@ -717,6 +809,7 @@ async function seed() {
     await Team.deleteMany({});
     await Notification.deleteMany({});
     await ConnectionRequest.deleteMany({});
+    await Contribution.deleteMany({});
 
     console.log('Cleared existing data.');
 
@@ -739,6 +832,7 @@ async function seed() {
     await Blog.insertMany(blogs);
     await Notification.insertMany(notifications);
     await ConnectionRequest.insertMany(connectionRequests);
+    await Contribution.insertMany(contributions);
 
     console.log('Seeded database successfully!');
   } catch (err) {

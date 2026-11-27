@@ -10,6 +10,8 @@ const blogSchema = new mongoose.Schema({
     role: { type: String, required: true },
     avatarInitials: { type: String, required: true }
   },
+  authorId: { type: String, default: null },
+  collegeId: { type: String, default: '' },
   publishedDate: { type: Date, default: Date.now },
   category: { type: String, required: true },
   tags: [{ type: String }],

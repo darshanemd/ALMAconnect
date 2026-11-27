@@ -37,6 +37,7 @@ import DashboardLayout from './components/layout/DashboardLayout';
 const HomePage = lazyWithRetry(() => import('./pages/public/HomePage'));
 const LoginPage = lazyWithRetry(() => import('./pages/public/LoginPage'));
 const RegisterPage = lazyWithRetry(() => import('./pages/public/RegisterPage'));
+const ContributionHallPage = lazyWithRetry(() => import('./pages/public/ContributionHallPage'));
 
 // Private Dispatcher
 const DashboardDispatcher = lazyWithRetry(() => import('./pages/DashboardDispatcher'));
@@ -146,6 +147,8 @@ export default function App() {
             <Route path="/surveys" element={<SurveysPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/circulars" element={<CircularsPage />} />
+            <Route path="/hall" element={<ContributionHallPage />} />
+            <Route path="/contributions" element={<Navigate to="/hall" replace />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/complaints" element={<Navigate to="/student/complaints" replace />} />
 

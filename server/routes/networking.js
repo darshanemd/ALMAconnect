@@ -3,6 +3,7 @@ import ConnectionRequest from '../models/ConnectionRequest.js';
 import ResumeRequest from '../models/ResumeRequest.js';
 import Member from '../models/Member.js';
 import Notification from '../models/Notification.js';
+import { invalidateContributionCache } from '../services/contributionService.js';
 
 const router = express.Router();
 
@@ -70,6 +71,7 @@ router.put('/:id', async (req, res) => {
     await request.save();
 
     if (status === 'accepted') {
+      invalidateContributionCache();
       // Add connections to both members
       await Member.findOneAndUpdate(
         { id: request.from },

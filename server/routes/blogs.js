@@ -1,6 +1,8 @@
 import express from 'express';
 import Blog from '../models/Blog.js';
 import Notification from '../models/Notification.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { invalidateContributionCache } from '../services/contributionService.js';
 
 const router = express.Router();
 
@@ -89,7 +91,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST create blog
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, async (req, res) => {
   try {
     const newBlog = new Blog({
       id: `blog-${Date.now()}`,
@@ -97,9 +99,12 @@ router.post('/', async (req, res) => {
       comments: 0,
       publishedDate: new Date(),
       featured: false,
+      authorId: req.body.authorId || req.user?.id || null,
+      collegeId: req.body.collegeId || req.user?.collegeId || '',
       ...req.body
     });
     const saved = await newBlog.save();
+    invalidateContributionCache();
 
     // Create blog notification
     try {
@@ -154,6 +159,7 @@ router.put('/:id/like', async (req, res) => {
     }
 
     const saved = await blog.save();
+    invalidateContributionCache();
     res.json(saved);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -221,6 +227,7 @@ router.delete('/:id', async (req, res) => {
   try {
     const deleted = await Blog.findOneAndDelete({ id: req.params.id });
     if (!deleted) return res.status(404).json({ message: 'Blog not found' });
+    invalidateContributionCache();
     res.json({ message: 'Blog deleted successfully', id: req.params.id });
   } catch (err) {
     res.status(500).json({ message: err.message });

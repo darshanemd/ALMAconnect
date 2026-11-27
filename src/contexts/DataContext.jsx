@@ -1105,6 +1105,32 @@ export const DataProvider = ({ children }) => {
     return resumeRequests.filter(r => r.alumniId === alumniId);
   };
 
+  // Contribution Hall API helpers
+  const fetchPublicContributions = useCallback(async (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v && v !== 'all') query.set(k, v);
+    });
+    const qs = query.toString();
+    return apiRequest(`/contributions/public${qs ? `?${qs}` : ''}`);
+  }, []);
+
+  const submitContribution = useCallback(async (payload) => {
+    const saved = await apiRequest('/contributions', 'POST', payload);
+    await refreshNotifications();
+    return saved;
+  }, [refreshNotifications]);
+
+  const verifyContribution = useCallback(async (id, payload) => {
+    const updated = await apiRequest(`/contributions/${id}/verify`, 'PATCH', payload);
+    await refreshNotifications();
+    return updated;
+  }, [refreshNotifications]);
+
+  const applaudContribution = useCallback(async (id) => {
+    return apiRequest(`/contributions/${id}/applaud`, 'POST');
+  }, []);
+
   const value = {
     isOffline,
     colleges,
@@ -1190,7 +1216,11 @@ export const DataProvider = ({ children }) => {
     sendResumeRequest,
     respondResumeRequest,
     getResumeRequestStatus,
-    getResumeRequestsForAlumni
+    getResumeRequestsForAlumni,
+    fetchPublicContributions,
+    submitContribution,
+    verifyContribution,
+    applaudContribution
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

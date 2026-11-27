@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router';
 import { useData } from '../../contexts/DataContext';
 import { 
-  LayoutDashboard, Users, Briefcase, Calendar, Heart, BookOpen, 
+  LayoutDashboard, Users, Briefcase, Calendar, Heart, BookOpen, Award,
   Network, GraduationCap, CreditCard, Shield, Upload, Building, 
   Settings, ChevronLeft, ChevronRight, ClipboardList, FileText, Sparkles, TrendingUp, Bell, MessageSquareWarning, X
 } from 'lucide-react';
@@ -26,6 +26,7 @@ export default function Sidebar({ role, collapsed, mobileOpen, onToggle, onNavCl
           { to: '/student/skill-gap', label: 'Skill Gap Detector', icon: Sparkles },
           { to: '/student/placement-predictor', label: 'Placement Predictor', icon: TrendingUp },
           { to: '/directory', label: 'Alumni Directory', icon: Users },
+          { to: '/hall', label: 'Contribution Hall', icon: Award },
           { to: '/jobs', label: 'Job Portal', icon: Briefcase },
           { to: '/events', label: 'Events & Reunions', icon: Calendar },
           { to: '/blog', label: 'Blog & News', icon: BookOpen },
@@ -40,6 +41,7 @@ export default function Sidebar({ role, collapsed, mobileOpen, onToggle, onNavCl
           { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/circulars', label: 'Circulars & Notices', icon: Bell },
           { to: '/directory', label: 'Alumni Directory', icon: Users },
+          { to: '/hall', label: 'Contribution Hall', icon: Award },
           { to: '/jobs', label: 'Job Portal', icon: Briefcase },
           { to: '/events', label: 'Events & Reunions', icon: Calendar },
           { to: '/blog', label: 'Blog & News', icon: BookOpen },
@@ -57,6 +59,7 @@ export default function Sidebar({ role, collapsed, mobileOpen, onToggle, onNavCl
           { to: '/verification', label: 'Member Management', icon: Shield },
           { to: '/csv-upload', label: 'CSV Bulk Upload', icon: Upload },
           { to: '/directory', label: 'Alumni Directory', icon: Users },
+          { to: '/hall', label: 'Contribution Hall', icon: Award },
           { to: '/jobs', label: 'Manage Jobs', icon: Briefcase },
           { to: '/events', label: 'Manage Events', icon: Calendar },
           { to: '/blog', label: 'Manage Blog', icon: BookOpen },

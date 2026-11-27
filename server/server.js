@@ -38,6 +38,8 @@ import uploadRouter from './routes/upload.js';
 import blocksRouter from './routes/blocks.js';
 import emailsRouter from './routes/emails.js';
 import mlRouter from './routes/ml.js';
+import contributionsRouter from './routes/contributions.js';
+import { getContributionHallData } from './services/contributionService.js';
 
 import Member from './models/Member.js';
 import College from './models/College.js';
@@ -212,6 +214,7 @@ app.use('/api/complaints', complaintsRouter);
 app.use('/api/blocks', blocksRouter);
 app.use('/api/emails', emailsRouter);
 app.use('/api/ml', mlRouter);
+app.use('/api/contributions', contributionsRouter);
 
 // Public Stats & Real-Time Activity Endpoint for Landing Page (After CORS & security middleware)
 app.get('/api/public-stats', async (req, res) => {
@@ -227,7 +230,8 @@ app.get('/api/public-stats', async (req, res) => {
       recentJobs,
       recentEvents,
       recentAlumni,
-      recentBlogs
+      recentBlogs,
+      hallSnapshot
     ] = await Promise.all([
       Member.countDocuments({ role: 'alumni' }),
       Member.countDocuments({ role: 'student' }),
@@ -239,7 +243,8 @@ app.get('/api/public-stats', async (req, res) => {
       Job.find().sort({ postedDate: -1 }).limit(3).select('title company type location postedDate'),
       Event.find().sort({ date: 1 }).limit(3).select('title date location organizer type'),
       Member.find({ role: 'alumni' }).sort({ joinedDate: -1 }).limit(3).select('firstName lastName currentRole currentCompany avatarUrl'),
-      Blog.find().sort({ publishedDate: -1 }).limit(3).select('title author role category publishedDate')
+      Blog.find().sort({ publishedDate: -1 }).limit(3).select('title author role category publishedDate'),
+      getContributionHallData({ limit: 3 }).catch(() => null)
     ]);
 
     // Build real live activities from database
@@ -282,6 +287,17 @@ app.get('/api/public-stats', async (req, res) => {
       });
     });
 
+    if (hallSnapshot?.entries?.length) {
+      hallSnapshot.entries.slice(0, 2).forEach(entry => {
+        activities.push({
+          icon: '🏆',
+          text: `${entry.member?.name || 'Alumni'} recognized in Contribution Hall: "${entry.title}"`,
+          time: 'Contribution Hall',
+          type: 'contribution'
+        });
+      });
+    }
+
     res.json({
       alumni: alumniCount || 0,
       students: studentCount || 0,
@@ -290,6 +306,14 @@ app.get('/api/public-stats', async (req, res) => {
       events: eventCount || 0,
       verifiedAlumni: verifiedAlumniCount || alumniCount || 0,
       mentors: mentorCount || Math.max(1, Math.round((alumniCount || 1) * 0.4)),
+      contributionStats: hallSnapshot?.summary || {
+        totalContributors: 0,
+        totalContributions: 0,
+        studentsMentored: 0,
+        jobsShared: 0,
+        talksAndGrants: 0
+      },
+      topContributors: hallSnapshot?.leaderboard || [],
       recentAlumniPreview: recentAlumni.map(a => ({
         name: `${a.firstName} ${a.lastName}`,
         initials: `${a.firstName?.[0] || ''}${a.lastName?.[0] || ''}`,

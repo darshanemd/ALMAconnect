@@ -57,6 +57,7 @@ export default function ChatModal({ activeChatAlum, onClose }) {
   const audioStreamRef = useRef(null);
   const audioCtxRef = useRef(null);
   const animFrameRef = useRef(null);
+  const startSpeechEngineRef = useRef(null);
 
   const fileInputRef = useRef(null);
   const reportProofInputRef = useRef(null);
@@ -380,7 +381,7 @@ export default function ChatModal({ activeChatAlum, onClose }) {
           if (restartTimeoutRef.current) clearTimeout(restartTimeoutRef.current);
           restartTimeoutRef.current = setTimeout(() => {
             if (isListeningRef.current) {
-              startSpeechEngine();
+              startSpeechEngineRef.current?.();
             }
           }, isMobile ? 350 : 150);
         }
@@ -394,12 +395,16 @@ export default function ChatModal({ activeChatAlum, onClose }) {
         if (restartTimeoutRef.current) clearTimeout(restartTimeoutRef.current);
         restartTimeoutRef.current = setTimeout(() => {
           if (isListeningRef.current) {
-            startSpeechEngine();
+            startSpeechEngineRef.current?.();
           }
         }, 500);
       }
     }
   }, [speechLanguage, activeChatAlum?.id, emitTyping, stopVoiceTyping]);
+
+  useEffect(() => {
+    startSpeechEngineRef.current = startSpeechEngine;
+  }, [startSpeechEngine]);
 
   // Cleanup speech recognition on unmount or active user switch
   useEffect(() => {

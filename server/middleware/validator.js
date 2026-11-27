@@ -121,6 +121,41 @@ export const messageSchema = z.object({
   image: z.string().nullable().optional()
 });
 
+export const CONTRIBUTION_CATEGORIES = [
+  'mentorship',
+  'job_referral',
+  'guest_talk',
+  'knowledge_blog',
+  'scholarship_grant',
+  'placement_support',
+  'campus_initiative'
+];
+
+export const contributionCreateSchema = z.object({
+  category: z.enum(CONTRIBUTION_CATEGORIES, {
+    errorMap: () => ({ message: 'Invalid contribution category' })
+  }),
+  title: z.string().trim().min(3, 'Contribution title must be at least 3 characters').max(160, 'Title is too long'),
+  description: z.string().trim().min(10, 'Description must be at least 10 characters').max(2000, 'Description is too long'),
+  impactMetric: z.string().trim().max(80, 'Impact metric is too long').optional().default(''),
+  year: z.coerce.number().int().min(1980).max(2100).optional().default(new Date().getFullYear()),
+  proofUrl: z.string().trim().optional().default(''),
+  proofName: z.string().trim().optional().default(''),
+  memberId: z.string().trim().optional(),
+  collegeId: z.string().trim().optional(),
+  points: z.coerce.number().int().min(5).max(500).optional(),
+  featured: z.boolean().optional().default(false)
+});
+
+export const contributionVerifySchema = z.object({
+  action: z.enum(['approve', 'reject'], {
+    errorMap: () => ({ message: 'Action must be approve or reject' })
+  }),
+  points: z.coerce.number().int().min(5).max(500).optional(),
+  featured: z.boolean().optional(),
+  rejectionReason: z.string().trim().max(500).optional().default('')
+});
+
 // Backward-compatible named middleware exports
 export const validateRegister = validateRequest(registerSchema);
 export const validateLogin = validateRequest(loginSchema);
@@ -131,3 +166,5 @@ export const validateEventPayload = validateRequest(eventSchema);
 export const validateCircularPayload = validateRequest(circularSchema);
 export const validateComplaintPayload = validateRequest(complaintSchema);
 export const validateMessagePayload = validateRequest(messageSchema);
+export const validateContributionPayload = validateRequest(contributionCreateSchema);
+export const validateContributionVerify = validateRequest(contributionVerifySchema);

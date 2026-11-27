@@ -2,6 +2,8 @@ import express from 'express';
 import Event from '../models/Event.js';
 import Comment from '../models/Comment.js';
 import Notification from '../models/Notification.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { invalidateContributionCache } from '../services/contributionService.js';
 
 const router = express.Router();
 
@@ -35,9 +37,9 @@ router.get('/', async (req, res) => {
 });
 
 // POST create event
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, async (req, res) => {
   const { 
-    title, description, date, time, location, type, organizer, 
+    title, description, date, time, location, type, organizer, organizerId,
     maxAttendees, fee, collegeId, registrationMode, customQuestions, externalUrl, image 
   } = req.body;
 
@@ -51,6 +53,8 @@ router.post('/', async (req, res) => {
       location,
       type,
       organizer,
+      organizerId: organizerId || req.user?.id || null,
+      collegeId: collegeId || req.user?.collegeId || '',
       maxAttendees: Number(maxAttendees),
       currentAttendees: 0,
       rsvps: [],
@@ -62,6 +66,7 @@ router.post('/', async (req, res) => {
       registrations: []
     });
     const saved = await newEvent.save();
+    invalidateContributionCache();
 
     // Create notifications for college members
     try {
