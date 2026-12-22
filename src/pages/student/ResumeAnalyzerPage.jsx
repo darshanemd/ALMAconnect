@@ -10,6 +10,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import mammoth from 'mammoth';
 import { apiRequest } from '../../utils/api';
+import { RESUME_TEMPLATES, escapeHtml, getResumePrintCss } from '../../utils/resumeTemplates';
 import './ResumeAnalyzerPage.css';
 
 // Configure pdf.js worker
@@ -100,7 +101,14 @@ export default function ResumeAnalyzerPage() {
   };
 
   // Resume Builder States
-  const [selectedTemplate, setSelectedTemplate] = useState('classic');
+  const [selectedTemplate, setSelectedTemplate] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ats_resume_builder_template');
+      return saved && RESUME_TEMPLATES[saved] ? saved : 'classic';
+    } catch {
+      return 'classic';
+    }
+  });
   const [activeSection, setActiveSection] = useState('contact');
   const [formData, setFormData] = useState({
     firstName: '',
@@ -689,149 +697,34 @@ export default function ResumeAnalyzerPage() {
 
     const linkedinDisplay = getCleanLinkedInDisplay(formData.linkedin);
     const githubDisplay = getCleanGitHubDisplay(formData.github);
+    const templateCss = getResumePrintCss(selectedTemplate);
 
     const htmlContent = `
       <!DOCTYPE html>
       <html lang="en">
         <head>
           <meta charset="utf-8">
-          <title>${formData.firstName || 'Candidate'}_${formData.lastName || 'Resume'}</title>
+          <title>${escapeHtml(formData.firstName || 'Candidate')}_${escapeHtml(formData.lastName || 'Resume')}</title>
           <style>
-            @page {
-              size: A4 portrait;
-              margin: 12mm 15mm;
-            }
-            * {
-              box-sizing: border-box;
-              margin: 0;
-              padding: 0;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-              color: #111827;
-              background: #ffffff;
-              line-height: 1.45;
-              font-size: 11.5px;
-            }
-            a {
-              color: #111827 !important;
-              text-decoration: none !important;
-              cursor: pointer !important;
-            }
-            a:hover {
-              text-decoration: underline !important;
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 12px;
-              border-bottom: 1.5px solid #111827;
-              padding-bottom: 8px;
-            }
-            .name {
-              font-size: 22px;
-              font-weight: 800;
-              letter-spacing: 0.05em;
-              text-transform: uppercase;
-              color: #111827;
-            }
-            .contact-row {
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              flex-wrap: wrap;
-              gap: 12px;
-              font-size: 11px;
-              color: #374151;
-              margin-top: 4px;
-            }
-            .contact-link {
-              display: inline-flex;
-              align-items: center;
-              gap: 4px;
-              color: #111827 !important;
-              font-weight: 500;
-            }
-            .section {
-              margin-top: 12px;
-            }
-            .section-title {
-              font-size: 12px;
-              font-weight: 800;
-              text-transform: uppercase;
-              letter-spacing: 0.08em;
-              border-bottom: 1px solid #9ca3af;
-              padding-bottom: 2px;
-              margin-bottom: 6px;
-              color: #111827;
-            }
-            .item {
-              margin-bottom: 8px;
-            }
-            .item-header {
-              display: flex;
-              justify-content: space-between;
-              align-items: baseline;
-              font-size: 11.5px;
-            }
-            .item-title {
-              font-weight: 700;
-              color: #111827;
-            }
-            .item-sub {
-              display: flex;
-              justify-content: space-between;
-              font-size: 11px;
-              color: #4b5563;
-              font-style: italic;
-              margin-top: 1px;
-            }
-            .item-date {
-              font-style: normal;
-              font-weight: 500;
-              color: #374151;
-            }
-            ul {
-              margin-top: 3px;
-              padding-left: 16px;
-            }
-            li {
-              margin-bottom: 2px;
-              text-align: justify;
-            }
-            .proj-links {
-              display: inline-flex;
-              gap: 8px;
-              font-size: 10px;
-              font-weight: 600;
-              margin-left: 6px;
-            }
-            .proj-link {
-              color: #2563eb !important;
-              text-decoration: underline !important;
-            }
-            svg {
-              vertical-align: middle;
-            }
+            ${templateCss}
           </style>
         </head>
-        <body>
+        <body class="template-${escapeHtml(selectedTemplate)}">
           <div class="header">
-            <h1 class="name">${formData.firstName || 'FIRST'} ${formData.lastName || 'LAST'}</h1>
+            <h1 class="name">${escapeHtml(formData.firstName || 'FIRST')} ${escapeHtml(formData.lastName || 'LAST')}</h1>
             <div class="contact-row">
-              ${formData.email ? `<a href="${emailHref}" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> ${formData.email}</a>` : ''}
-              ${formData.phone ? `<a href="${phoneHref}" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${formData.phone}</a>` : ''}
-              ${formData.location ? `<span class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${formData.location}</span>` : ''}
-              ${formData.linkedin ? `<a href="${linkedinHref}" target="_blank" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="#0077B5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg> linkedin.com/in/${linkedinDisplay}</a>` : ''}
-              ${formData.github ? `<a href="${githubHref}" target="_blank" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="#111827"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> github.com/${githubDisplay}</a>` : ''}
+              ${formData.email ? `<a href="${escapeHtml(emailHref)}" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> ${escapeHtml(formData.email)}</a>` : ''}
+              ${formData.phone ? `<a href="${escapeHtml(phoneHref)}" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escapeHtml(formData.phone)}</a>` : ''}
+              ${formData.location ? `<span class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${escapeHtml(formData.location)}</span>` : ''}
+              ${formData.linkedin ? `<a href="${escapeHtml(linkedinHref)}" target="_blank" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="#0077B5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg> linkedin.com/in/${escapeHtml(linkedinDisplay)}</a>` : ''}
+              ${formData.github ? `<a href="${escapeHtml(githubHref)}" target="_blank" class="contact-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="#111827"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> github.com/${escapeHtml(githubDisplay)}</a>` : ''}
             </div>
           </div>
 
           ${formData.summary ? `
           <div class="section">
             <div class="section-title">Professional Summary</div>
-            <p style="text-align: justify;">${formData.summary}</p>
+            <p style="text-align: justify;">${escapeHtml(formData.summary)}</p>
           </div>` : ''}
 
           ${formData.experience.filter(e => e.role || e.company).length > 0 ? `
@@ -840,17 +733,17 @@ export default function ResumeAnalyzerPage() {
             ${formData.experience.filter(e => e.role || e.company).map(exp => `
               <div class="item">
                 <div class="item-header">
-                  <span class="item-title">${exp.role || ''}</span>
-                  <span class="item-date">${exp.location || ''}</span>
+                  <span class="item-title">${escapeHtml(exp.role || '')}</span>
+                  <span class="item-date">${escapeHtml(exp.location || '')}</span>
                 </div>
                 <div class="item-sub">
-                  <span>${exp.company || ''}</span>
-                  <span class="item-date">${exp.startDate || ''} – ${exp.endDate || ''}</span>
+                  <span>${escapeHtml(exp.company || '')}</span>
+                  <span class="item-date">${escapeHtml(exp.startDate || '')} – ${escapeHtml(exp.endDate || '')}</span>
                 </div>
                 ${exp.description ? `
                   <ul>
                     ${exp.description.split('\n').filter(Boolean).map(bullet => `
-                      <li>${bullet.trim().startsWith('•') || bullet.trim().startsWith('-') ? bullet.trim().substring(1).trim() : bullet.trim()}</li>
+                      <li>${escapeHtml(bullet.trim().startsWith('•') || bullet.trim().startsWith('-') ? bullet.trim().substring(1).trim() : bullet.trim())}</li>
                     `).join('')}
                   </ul>
                 ` : ''}
@@ -864,14 +757,14 @@ export default function ResumeAnalyzerPage() {
             ${formData.education.filter(e => e.degree || e.school).map(edu => `
               <div class="item">
                 <div class="item-header">
-                  <span class="item-title">${edu.degree || ''}</span>
-                  <span class="item-date">${edu.location || ''}</span>
+                  <span class="item-title">${escapeHtml(edu.degree || '')}</span>
+                  <span class="item-date">${escapeHtml(edu.location || '')}</span>
                 </div>
                 <div class="item-sub">
-                  <span>${edu.school || ''}</span>
-                  <span class="item-date">${edu.startDate ? `${edu.startDate} – ` : ''}${edu.endDate || ''}</span>
+                  <span>${escapeHtml(edu.school || '')}</span>
+                  <span class="item-date">${edu.startDate ? `${escapeHtml(edu.startDate)} – ` : ''}${escapeHtml(edu.endDate || '')}</span>
                 </div>
-                ${edu.description ? `<p style="margin-top: 2px; color: #4b5563;">${edu.description}</p>` : ''}
+                ${edu.description ? `<p style="margin-top: 2px; color: #4b5563;">${escapeHtml(edu.description)}</p>` : ''}
               </div>
             `).join('')}
           </div>` : ''}
@@ -883,17 +776,17 @@ export default function ResumeAnalyzerPage() {
               <div class="item">
                 <div class="item-header">
                   <span>
-                    <strong class="item-title">${proj.name}</strong>
-                    ${proj.technologies ? `<span style="color: #4b5563; font-weight: normal;"> | ${proj.technologies}</span>` : ''}
-                    ${proj.link ? `<a href="${formatWebUrl(proj.link)}" target="_blank" class="proj-link">[Live Demo]</a>` : ''}
-                    ${proj.github ? `<a href="${formatGitHubUrl(proj.github)}" target="_blank" class="proj-link">[GitHub]</a>` : ''}
+                    <strong class="item-title">${escapeHtml(proj.name)}</strong>
+                    ${proj.technologies ? `<span style="color: #4b5563; font-weight: normal;"> | ${escapeHtml(proj.technologies)}</span>` : ''}
+                    ${proj.link ? `<a href="${escapeHtml(formatWebUrl(proj.link))}" target="_blank" class="proj-link">[Live Demo]</a>` : ''}
+                    ${proj.github ? `<a href="${escapeHtml(formatGitHubUrl(proj.github))}" target="_blank" class="proj-link">[GitHub]</a>` : ''}
                   </span>
-                  <span class="item-date">${proj.date || ''}</span>
+                  <span class="item-date">${escapeHtml(proj.date || '')}</span>
                 </div>
                 ${proj.description ? `
                   <ul>
                     ${proj.description.split('\n').filter(Boolean).map(bullet => `
-                      <li>${bullet.trim().startsWith('•') || bullet.trim().startsWith('-') ? bullet.trim().substring(1).trim() : bullet.trim()}</li>
+                      <li>${escapeHtml(bullet.trim().startsWith('•') || bullet.trim().startsWith('-') ? bullet.trim().substring(1).trim() : bullet.trim())}</li>
                     `).join('')}
                   </ul>
                 ` : ''}
@@ -904,7 +797,7 @@ export default function ResumeAnalyzerPage() {
           ${formData.skills.trim().length > 0 ? `
           <div class="section">
             <div class="section-title">Technical Skills & Competencies</div>
-            <p>${formData.skills}</p>
+            <p>${escapeHtml(formData.skills)}</p>
           </div>` : ''}
         </body>
       </html>
@@ -1954,12 +1847,18 @@ export default function ResumeAnalyzerPage() {
                   <span className="text-xs font-bold text-accent-dark uppercase tracking-wider">Template:</span>
                   <select 
                     value={selectedTemplate}
-                    onChange={e => setSelectedTemplate(e.target.value)}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setSelectedTemplate(val);
+                      try {
+                        localStorage.setItem('ats_resume_builder_template', val);
+                      } catch { /* ignore */ }
+                    }}
                     className="select select-sm text-xs py-1 px-2 border rounded font-semibold bg-background"
                   >
-                    <option value="classic">Standard ATS (Single Column)</option>
-                    <option value="modern">Executive Clean (Left Accent)</option>
-                    <option value="minimal">Tech Minimalist (Serif Style)</option>
+                    {Object.values(RESUME_TEMPLATES).map(tpl => (
+                      <option key={tpl.id} value={tpl.id}>{tpl.label}</option>
+                    ))}
                   </select>
                 </div>
 

@@ -640,95 +640,121 @@
 
 /* ── Typography and Templates ── */
 
-/* 1. Classic Serif Template */
-.template-classic {
-  font-family: 'Georgia', 'Times New Roman', serif;
-  line-height: 1.4;
+/* 1. Standard ATS (Single Column) */
+.resume-preview-card.template-classic {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.45;
 }
 
-.template-classic .resume-header {
+.resume-preview-card.template-classic .resume-header {
   text-align: center;
-  border-bottom: 2px double #374151;
-  padding-bottom: 12px;
-  margin-bottom: 8px;
+  border-bottom: 1.5px solid #111827;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
 }
 
-.template-classic .resume-name {
-  font-size: 1.6rem;
+.resume-preview-card.template-classic .resume-name {
+  font-size: 1.45rem;
+  font-weight: 800;
   letter-spacing: 0.05em;
-  font-weight: bold;
+  text-transform: uppercase;
   color: #111827;
 }
 
-.template-classic .resume-section-title {
-  font-size: 0.85rem;
-  text-align: center;
-  border-bottom: 1px solid #4b5563;
-  color: #1f2937;
-  padding-bottom: 2px;
-  margin-bottom: 6px;
+.resume-preview-card.template-classic .resume-contact,
+.resume-preview-card.template-classic .resume-links {
+  justify-content: center;
 }
 
-/* 2. Modern Minimalist Template */
-.template-minimalist {
+.resume-preview-card.template-classic .resume-section-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  border-bottom: 1px solid #9ca3af;
+  color: #111827;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+/* 2. Executive Clean (Left Accent) */
+.resume-preview-card.template-modern {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
 }
 
-.template-minimalist .resume-header {
+.resume-preview-card.template-modern .resume-header {
   text-align: left;
-  border-left: 4px solid var(--accent);
-  padding-left: var(--space-4);
-  margin-bottom: var(--space-2);
+  border-left: 4px solid #4E715D;
+  border-bottom: none;
+  padding: 2px 0 2px 14px;
+  margin-bottom: 6px;
 }
 
-.template-minimalist .resume-name {
+.resume-preview-card.template-modern .resume-name {
   font-size: 1.5rem;
   font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: none;
   color: #111827;
 }
 
-.template-minimalist .resume-contact,
-.template-minimalist .resume-links {
+.resume-preview-card.template-modern .resume-contact,
+.resume-preview-card.template-modern .resume-links {
   justify-content: flex-start;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
-.template-minimalist .resume-section-title {
-  font-size: 0.8rem;
-  text-align: left;
-  border-bottom: 1.5px solid var(--border-light);
-  color: var(--accent-dark);
-  font-weight: 700;
-  padding-bottom: 4px;
-}
-
-/* 3. Executive Template */
-.template-executive {
-  font-family: 'Arial', 'Helvetica', sans-serif;
-  line-height: 1.35;
-}
-
-.template-executive .resume-header {
-  text-align: center;
-  background-color: #f8fafc;
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-light);
-}
-
-.template-executive .resume-name {
-  font-size: 1.45rem;
-  color: #1e3a8a; /* Navy accent for executive */
-  font-weight: 700;
-}
-
-.template-executive .resume-section-title {
+.resume-preview-card.template-modern .resume-section-title {
   font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
   text-align: left;
-  border-bottom: 1px solid #1e3a8a;
-  color: #1e3a8a;
+  border-bottom: 1.5px solid #CBE0D4;
+  color: #365443;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+/* 3. Tech Minimalist (Serif Style) */
+.resume-preview-card.template-minimal {
+  font-family: 'Georgia', 'Times New Roman', Times, serif;
+  line-height: 1.4;
+}
+
+.resume-preview-card.template-minimal .resume-header {
+  text-align: center;
+  border-bottom: 2px double #374151;
+  border-left: none;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+}
+
+.resume-preview-card.template-minimal .resume-name {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #111827;
+}
+
+.resume-preview-card.template-minimal .resume-contact,
+.resume-preview-card.template-minimal .resume-links {
+  justify-content: center;
+}
+
+.resume-preview-card.template-minimal .resume-section-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border-bottom: 1px solid #4b5563;
+  color: #1f2937;
   padding-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 /* General Preview spacing overrides */
