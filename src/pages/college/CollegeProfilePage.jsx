@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
 import { Building, Save, Plus, X, CheckCircle, Mail, MapPin, Calendar, Hash } from 'lucide-react';
@@ -24,14 +24,26 @@ export default function CollegeProfilePage() {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const lastSyncedSnapshotRef = useRef('');
 
-  // Sync state when college data is loaded
+  // Sync state only when persisted college fields change (avoids clobbering edits on window focus refresh)
   useEffect(() => {
-    if (college) {
+    if (!college) return;
+    const snapshot = JSON.stringify({
+      id: college.id,
+      name: college.name || '',
+      code: college.code || '',
+      location: college.location || '',
+      established: college.established ?? '',
+      adminEmail: college.adminEmail || '',
+      departments: college.departments || []
+    });
+    if (lastSyncedSnapshotRef.current !== snapshot) {
+      lastSyncedSnapshotRef.current = snapshot;
       setName(college.name || '');
       setCode(college.code || '');
       setLocation(college.location || '');
-      setEstablished(college.established || '');
+      setEstablished(college.established ?? '');
       setAdminEmail(college.adminEmail || '');
       setDepartments(college.departments || []);
     }
@@ -72,7 +84,8 @@ export default function CollegeProfilePage() {
     e.preventDefault();
     setError('');
 
-    if (!name.trim() || !code.trim() || !location.trim() || !adminEmail.trim()) {
+    const parsedEstablished = Number(established);
+    if (!name.trim() || !code.trim() || !location.trim() || !adminEmail.trim() || !String(established).trim() || Number.isNaN(parsedEstablished)) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -88,7 +101,7 @@ export default function CollegeProfilePage() {
         name: name.trim(),
         code: code.trim().toUpperCase(),
         location: location.trim(),
-        established: Number(established),
+        established: parsedEstablished,
         adminEmail: adminEmail.trim(),
         departments: departments
       });

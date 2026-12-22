@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import { apiRequest } from '../utils/api';
+import { sortColleges } from '../utils/colleges';
 
 const DataContext = createContext(null);
 
@@ -18,7 +19,7 @@ export const DataProvider = ({ children }) => {
   const [colleges, setColleges] = useState(() => {
     try {
       const cached = localStorage.getItem('cachedColleges');
-      return cached ? JSON.parse(cached) : [];
+      return cached ? sortColleges(JSON.parse(cached)) : [];
     } catch {
       return [];
     }
@@ -117,17 +118,18 @@ export const DataProvider = ({ children }) => {
     try {
       const fetchedColleges = await apiRequest('/colleges');
       if (fetchedColleges && Array.isArray(fetchedColleges) && fetchedColleges.length > 0) {
-        setColleges(fetchedColleges);
+        const sortedColleges = sortColleges(fetchedColleges);
+        setColleges(sortedColleges);
         try {
-          localStorage.setItem('cachedColleges', JSON.stringify(fetchedColleges));
+          localStorage.setItem('cachedColleges', JSON.stringify(sortedColleges));
         } catch (e) { /* ignore storage errors */ }
-        return fetchedColleges;
+        return sortedColleges;
       }
     } catch (colErr) {
       console.warn('Failed to fetch colleges from backend API, falling back to local cache if available:', colErr);
       try {
         const cachedCollegesStr = localStorage.getItem('cachedColleges');
-        const cachedColleges = cachedCollegesStr ? JSON.parse(cachedCollegesStr) : null;
+        const cachedColleges = cachedCollegesStr ? sortColleges(JSON.parse(cachedCollegesStr)) : null;
         if (cachedColleges && cachedColleges.length > 0) {
           setColleges(prev => (prev.length === 0 ? cachedColleges : prev));
           return cachedColleges;
@@ -246,7 +248,7 @@ export const DataProvider = ({ children }) => {
     try {
       const updated = await apiRequest(`/colleges/${id}`, 'PUT', updatedFields);
       setColleges(prev => {
-        const next = prev.map(col => col.id === id ? { ...col, ...updatedFields, ...(updated || {}) } : col);
+        const next = sortColleges(prev.map(col => col.id === id ? { ...col, ...updatedFields, ...(updated || {}) } : col));
         try {
           localStorage.setItem('cachedColleges', JSON.stringify(next));
         } catch (e) { /* ignore */ }
@@ -256,7 +258,7 @@ export const DataProvider = ({ children }) => {
     } catch (err) {
       console.error('Failed to update college in backend API, persisting locally:', err);
       setColleges(prev => {
-        const next = prev.map(col => col.id === id ? { ...col, ...updatedFields } : col);
+        const next = sortColleges(prev.map(col => col.id === id ? { ...col, ...updatedFields } : col));
         try {
           localStorage.setItem('cachedColleges', JSON.stringify(next));
         } catch (e) { /* ignore */ }

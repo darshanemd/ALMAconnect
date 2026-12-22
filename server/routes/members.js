@@ -114,6 +114,7 @@ router.post('/manual-alumni', async (req, res) => {
       status: req.body.status || 'pending',
       role: 'alumni',
       ...req.body,
+      collegeId: String(req.body.collegeId || '').trim() || 'col-1',
       id: enteredId || `alum-${Date.now()}`,
       rollNumber: enteredId || req.body.rollNumber || '',
       ...(emailLower && { email: emailLower })
@@ -206,6 +207,7 @@ router.post('/manual-student', async (req, res) => {
       joinedDate: new Date(),
       status: req.body.status || 'pending',
       ...req.body,
+      collegeId: String(req.body.collegeId || '').trim() || 'col-1',
       id: enteredId || (isGraduated ? `alum-${Date.now()}` : `stud-${Date.now()}`),
       rollNumber: enteredId || req.body.rollNumber || '',
       role: assignedRole,

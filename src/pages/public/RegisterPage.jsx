@@ -9,6 +9,7 @@ import {
   FileText, Trash2, Eye, X 
 } from 'lucide-react';
 import AlumniConnectLogo from '../../components/ui/AlumniConnectLogo';
+import { PRIMARY_COLLEGE_ID, getPrimaryCollege, resolveCollegeById } from '../../utils/colleges';
 import './RegisterPage.css';
 
 // Interactive Calendar-Style Year Picker Component
@@ -157,10 +158,10 @@ export default function RegisterPage() {
     email: '',
     phone: '',
     password: '',
-    collegeId: '',
+    collegeId: PRIMARY_COLLEGE_ID,
     department: '',
     graduationYear: '',
-    degree: '',
+    degree: 'B.E',
     currentCompany: '',
     currentRole: '',
     location: '',
@@ -185,34 +186,20 @@ export default function RegisterPage() {
     stepMountedAt.current = Date.now();
   }, [step]);
 
-  const isStep1Valid = Boolean(
-    formData.firstName?.trim() &&
-    formData.lastName?.trim() &&
-    formData.email?.trim() &&
-    formData.password &&
-    formData.rollNumber?.trim()
-  );
-
-  const isStep2Valid = Boolean(
-    formData.collegeId &&
-    formData.department &&
-    formData.graduationYear &&
-    formData.degree
-  );
-
-  const isStep4Valid = Boolean(formData.idProofImage);
-
   const handleInputChange = (e) => {
     const { id, value } = e.target;
     if (errorMsg) setErrorMsg('');
     setFormData(prev => ({ ...prev, [id]: value }));
   };
 
+  const primaryCollege = useMemo(() => getPrimaryCollege(colleges), [colleges]);
+
   const handleRoleChange = (role) => {
     if (errorMsg) setErrorMsg('');
     setFormData(prev => ({ 
       ...prev, 
       role, 
+      collegeId: primaryCollege?.id || PRIMARY_COLLEGE_ID,
       rollNumber: '',
       department: '',
       graduationYear: '',
@@ -270,16 +257,6 @@ export default function RegisterPage() {
     }
   };
 
-  useEffect(() => {
-    if (colleges && colleges.length > 0) {
-      setFormData(prev => ({
-        ...prev,
-        collegeId: prev.collegeId || colleges[0].id,
-        degree: 'B.E'
-      }));
-    }
-  }, [colleges]);
-
   // Check pre-verification for students
   const matchedPreVerified = useMemo(() => {
     if (formData.role !== 'student') return null;
@@ -292,6 +269,27 @@ export default function RegisterPage() {
     );
   }, [formData.role, formData.rollNumber, formData.email, preVerifiedStudents]);
 
+  const effectiveCollegeId = matchedPreVerified
+    ? (matchedPreVerified.collegeId || primaryCollege?.id || PRIMARY_COLLEGE_ID)
+    : (primaryCollege?.id || PRIMARY_COLLEGE_ID);
+
+  const isStep1Valid = Boolean(
+    formData.firstName?.trim() &&
+    formData.lastName?.trim() &&
+    formData.email?.trim() &&
+    formData.password &&
+    formData.rollNumber?.trim()
+  );
+
+  const isStep2Valid = Boolean(
+    effectiveCollegeId &&
+    formData.department &&
+    formData.graduationYear &&
+    formData.degree
+  );
+
+  const isStep4Valid = Boolean(formData.idProofImage);
+
   const nextStep = () => {
     if (errorMsg) setErrorMsg('');
     if (step === 1 && !isStep1Valid) return;
@@ -301,10 +299,10 @@ export default function RegisterPage() {
     if (step === 1 && formData.role === 'student' && matchedPreVerified) {
       setFormData(prev => ({
         ...prev,
-        collegeId: matchedPreVerified.collegeId || 'col-1',
+        collegeId: matchedPreVerified.collegeId || primaryCollege?.id || PRIMARY_COLLEGE_ID,
         department: matchedPreVerified.department || '',
         graduationYear: String(matchedPreVerified.expectedGraduationYear || matchedPreVerified.graduationYear || ''),
-        degree: matchedPreVerified.degree || ''
+        degree: matchedPreVerified.degree || 'B.E'
       }));
     }
     setStep(prev => Math.min(totalSteps, prev + 1));
@@ -344,6 +342,7 @@ export default function RegisterPage() {
         
       const parsedData = {
         ...formData,
+        collegeId: effectiveCollegeId,
         id: formData.rollNumber ? formData.rollNumber.trim() : undefined,
         rollNumber: formData.rollNumber ? formData.rollNumber.trim() : '',
         graduationYear: Number(formData.graduationYear),
@@ -385,17 +384,8 @@ export default function RegisterPage() {
   };
 
   const activeCollege = useMemo(() => {
-    return colleges.find(c => c.id === formData.collegeId) || { code: formData.collegeId, name: formData.collegeId };
-  }, [colleges, formData.collegeId]);
-
-  const displayCollegeValue = useMemo(() => {
-    if (matchedPreVerified) {
-      const matchedCol = colleges.find(c => c.id === matchedPreVerified.collegeId);
-      return matchedCol ? matchedCol.name : 'Sri Jayachamarajendra College of Engineering';
-    }
-    const foundCol = colleges.find(c => c.id === formData.collegeId);
-    return foundCol ? foundCol.name : formData.collegeId;
-  }, [matchedPreVerified, formData.collegeId, colleges]);
+    return resolveCollegeById(colleges, effectiveCollegeId);
+  }, [colleges, effectiveCollegeId]);
 
   const departmentsList = useMemo(() => {
     const staticDepts = [
@@ -636,20 +626,17 @@ export default function RegisterPage() {
                 )}
 
                 {/* College Info Display */}
-                {(() => {
-                  const selectedCol = colleges.find(c => c.id === formData.collegeId) || colleges[0];
-                  return selectedCol ? (
-                    <div className="flex items-center gap-3 p-4 bg-surface border border-border rounded-lg mb-6 shadow-sm">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                        <School size={20} />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-secondary uppercase tracking-wider">{formData.role === 'alumni' ? 'Alma Mater' : 'Institution'}</span>
-                        <span className="text-sm font-bold text-text">{selectedCol.name}</span>
-                      </div>
+                {activeCollege && (
+                  <div className="flex items-center gap-3 p-4 bg-surface border border-border rounded-lg mb-6 shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+                      <School size={20} />
                     </div>
-                  ) : null;
-                })()}
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-secondary uppercase tracking-wider">{formData.role === 'alumni' ? 'Alma Mater' : 'Institution'}</span>
+                      <span className="text-sm font-bold text-text">{activeCollege.name}</span>
+                    </div>
+                  </div>
+                )}
 
               
 
@@ -661,7 +648,7 @@ export default function RegisterPage() {
                   value={formData.department} 
                   onChange={handleInputChange} 
                   required 
-                  disabled={!formData.collegeId || !!matchedPreVerified}
+                  disabled={!effectiveCollegeId || !!matchedPreVerified}
                 >
                   <option value="">Select Department</option>
                   {departmentsList.map(dept => (

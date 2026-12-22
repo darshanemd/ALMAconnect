@@ -6,12 +6,21 @@ import Event from '../models/Event.js';
 import Complaint from '../models/Complaint.js';
 
 const router = express.Router();
+const PRIMARY_COLLEGE_ID = 'col-1';
+
+export function sortColleges(list = []) {
+  return [...list].sort((a, b) => {
+    if (a?.id === PRIMARY_COLLEGE_ID && b?.id !== PRIMARY_COLLEGE_ID) return -1;
+    if (b?.id === PRIMARY_COLLEGE_ID && a?.id !== PRIMARY_COLLEGE_ID) return 1;
+    return String(a?.id || '').localeCompare(String(b?.id || ''), undefined, { numeric: true });
+  });
+}
 
 // GET all colleges
 router.get('/', async (req, res) => {
   try {
     const colleges = await College.find({});
-    res.json(colleges);
+    res.json(sortColleges(colleges));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -81,10 +90,26 @@ router.get('/:id/analytics', async (req, res) => {
 // PUT update college profile
 router.put('/:id', async (req, res) => {
   try {
+    const allowedUpdates = {};
+    if (req.body.name !== undefined) allowedUpdates.name = String(req.body.name).trim();
+    if (req.body.code !== undefined) allowedUpdates.code = String(req.body.code).trim().toUpperCase();
+    if (req.body.location !== undefined) allowedUpdates.location = String(req.body.location).trim();
+    if (req.body.established !== undefined && req.body.established !== '' && req.body.established !== null) {
+      const parsedYear = Number(req.body.established);
+      if (Number.isNaN(parsedYear)) {
+        return res.status(400).json({ message: 'Year Established must be a valid number' });
+      }
+      allowedUpdates.established = parsedYear;
+    }
+    if (req.body.adminEmail !== undefined) allowedUpdates.adminEmail = String(req.body.adminEmail).trim();
+    if (Array.isArray(req.body.departments)) {
+      allowedUpdates.departments = req.body.departments.map(d => String(d).trim()).filter(Boolean);
+    }
+
     const updated = await College.findOneAndUpdate(
       { id: req.params.id },
-      { $set: req.body },
-      { new: true }
+      { $set: allowedUpdates },
+      { new: true, runValidators: true }
     );
     if (!updated) return res.status(404).json({ message: 'College not found' });
     res.json(updated);

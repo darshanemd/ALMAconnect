@@ -26,6 +26,7 @@ const colleges = [
     code: "GEC",
     location: "Chamarajanagar, Karnataka",
     established: 2007,
+    adminEmail: "admin@gec.ac.in",
     departments: ["Computer Science", "Information Science", "Electronics & Communication", "Mechanical Engineering", "Civil Engineering"]
   },
   {
@@ -34,6 +35,7 @@ const colleges = [
     code: "RVCE",
     location: "Bengaluru, Karnataka",
     established: 1963,
+    adminEmail: "admin@rvce.edu.in",
     departments: ["Computer Science", "Information Science", "Electronics & Communication", "Mechanical Engineering", "Biotechnology"]
   },
   {
@@ -42,6 +44,7 @@ const colleges = [
     code: "PESU",
     location: "Bengaluru, Karnataka",
     established: 1972,
+    adminEmail: "admin@pes.edu",
     departments: ["Computer Science", "Electronics & Communication", "Mechanical Engineering", "MBA", "MCA"]
   },
   {
@@ -50,6 +53,7 @@ const colleges = [
     code: "BMSCE",
     location: "Bengaluru, Karnataka",
     established: 1946,
+    adminEmail: "admin@bmsce.ac.in",
     departments: ["Computer Science", "Information Science", "Electronics & Communication", "Electrical Engineering", "Civil Engineering"]
   },
   {
@@ -58,6 +62,7 @@ const colleges = [
     code: "IISc",
     location: "Bengaluru, Karnataka",
     established: 1909,
+    adminEmail: "admin@iisc.ac.in",
     departments: ["Computer Science & Automation", "Electrical Engineering", "Physics", "Chemistry", "Materials Engineering"]
   }
 ];
